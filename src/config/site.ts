@@ -11,6 +11,7 @@ export const NAV = [
   { href: '/scenes/', label: '情景英语' },
   { href: '/phrases/', label: '常用句子' },
   { href: '/practice/', label: '发音练习' },
+  { href: '/guides/', label: '学习指南' },
 ] as const;
 
 export const ECO_LINKS = [

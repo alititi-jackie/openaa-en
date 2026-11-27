@@ -14,6 +14,9 @@ export default defineConfig({
         if (path === '/' || path.startsWith('/phrases/')) {
           item.lastmod = '2026-10-28T00:00:00.000Z';
         }
+        if (path.startsWith('/guides/')) {
+          item.lastmod = '2026-11-27T00:00:00.000Z';
+        }
         return item;
       },
     }),

@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { GUIDE_CATEGORIES, guideCategoryById } from '../../../data/guide-categories';
+
+export function getStaticPaths() {
+  return GUIDE_CATEGORIES.map((c) => ({ params: { category: c.id } }));
+}
+
+const { category } = Astro.params;
+const cat = guideCategoryById(category ?? '');
+if (!cat) throw new Error(`指南分类不存在: ${category}`);
+const guides = (await getCollection('guides'))
+  .filter((g) => g.data.category === cat.id)
+  .sort((a, b) => b.data.publishedAt.localeCompare(a.data.publishedAt));
+---
+
+<BaseLayout
+  title={`${cat.name}｜学习指南 - OpenAA`}
+  description={`${cat.name}：${cat.intro}`}
+  canonicalPath={`/guides/${cat.id}/`}
+  current="/guides/"
+  wide
+>
+  <Breadcrumbs
+    items={[
+      { label: '首页', href: '/' },
+      { label: '学习指南', href: '/guides/' },
+      { label: cat.name },
+    ]}
+  />
+  <h1>{cat.name}</h1>
+  <p>{cat.intro}</p>
+  <div class="grid-entries">
+    {
+      guides.map((g) => (
+        <a class="entry-card" href={`/guides/${cat.id}/${g.id}/`}>
+          <p>{g.data.publishedAt}</p>
+          <h3>{g.data.title}</h3>
+          <p>{g.data.summary}</p>
+        </a>
+      ))
+    }
+  </div>
+  {guides.length === 0 && <p class="empty">这个分类的文章正在准备中，敬请期待。</p>}
+</BaseLayout>

@@ -91,4 +91,26 @@ const scenes = defineCollection({
   }),
 });
 
-export const collections = { words, phrases, scenes };
+const guideSectionSchema = z.object({
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1),
+});
+
+const guides = defineCollection({
+  loader: jsonLoader('guides'),
+  schema: z.object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    category: z.enum(['watch', 'methods']),
+    summary: z.string().min(1),
+    publishedAt: z.string().min(1),
+    youtubeId: z.string().optional(),
+    sections: z.array(guideSectionSchema).min(2),
+    relatedSceneIds: z.array(z.string()).default([]),
+    relatedGuideIds: z.array(z.string()).default([]),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+  }),
+});
+
+export const collections = { words, phrases, scenes, guides };

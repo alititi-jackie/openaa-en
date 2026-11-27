@@ -1,0 +1,149 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { guideCategoryById } from '../../../data/guide-categories';
+import { SITE } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({
+    params: { category: g.data.category, slug: g.id },
+  }));
+}
+
+const { category, slug } = Astro.params;
+const guides = await getCollection('guides');
+const entry = guides.find((g) => g.id === slug && g.data.category === category);
+if (!entry) throw new Error(`指南文章不存在: ${category}/${slug}`);
+const art = entry.data;
+const cat = guideCategoryById(art.category);
+
+const scenes = await getCollection('scenes');
+const relatedScenes = (art.relatedSceneIds || []).flatMap((id) => {
+  const f = scenes.find((x) => x.id === id || x.data.id === id);
+  return f ? [f] : [];
+});
+const relatedGuides = (art.relatedGuideIds || []).flatMap((id) => {
+  const f = guides.find((x) => x.id === id || x.data.id === id);
+  return f ? [f] : [];
+});
+
+const title = art.seoTitle || `${art.title} - OpenAA`;
+const description = art.seoDescription || art.summary;
+const canonicalPath = `/guides/${art.category}/${entry.id}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: art.title,
+  description,
+  inLanguage: 'zh-CN',
+  datePublished: art.publishedAt,
+  mainEntityOfPage: `${SITE.domain}${canonicalPath}`,
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  current="/guides/"
+  jsonLd={jsonLd}
+>
+  <Breadcrumbs
+    items={[
+      { label: '首页', href: '/' },
+      { label: '学习指南', href: '/guides/' },
+      { label: cat?.name ?? '', href: `/guides/${art.category}/` },
+      { label: art.title },
+    ]}
+  />
+
+  <h1>{art.title}</h1>
+  <p class="guide-meta">{cat?.name} · 发布于 {art.publishedAt} · OpenAA 学习指南</p>
+  <p class="guide-lead">{art.summary}</p>
+
+  {
+    art.youtubeId && (
+      <div class="video-embed">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${art.youtubeId}`}
+          title={art.title}
+          loading="lazy"
+          allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+        />
+      </div>
+    )
+  }
+
+  {
+    art.sections.map((sec) => (
+      <section>
+        <h2>{sec.heading}</h2>
+        {sec.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </section>
+    ))
+  }
+
+  {
+    relatedScenes.length > 0 && (
+      <>
+        <h2>把方法用起来：相关场景</h2>
+        <div class="grid-entries">
+          {relatedScenes.map((s) => (
+            <a class="entry-card" href={`/scenes/${s.id}/`}>
+              <h3>{s.data.title}</h3>
+              <p>{s.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  {
+    relatedGuides.length > 0 && (
+      <>
+        <h2>继续阅读</h2>
+        <div class="grid-entries">
+          {relatedGuides.map((g) => (
+            <a class="entry-card" href={`/guides/${g.data.category}/${g.id}/`}>
+              <h3>{g.data.title}</h3>
+              <p>{g.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .guide-meta {
+    color: var(--text-3);
+    font-size: 13px;
+    margin: 4px 0 14px;
+  }
+  .guide-lead {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-2);
+  }
+  .video-embed {
+    aspect-ratio: 16 / 9;
+    margin: 18px 0 6px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-embed iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>
