@@ -209,7 +209,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
 
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--border); background: var(--bg-soft); margin-top: 48px; }
-.footer-inner { max-width: var(--maxw); margin: 0 auto; padding: 28px 16px; font-size: 14px; color: var(--text-2); }
+.footer-inner { max-width: var(--maxw); margin: 0 auto; padding: 28px 16px; font-size: 14px; line-height: 1.75; color: var(--text-2); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; justify-content: center; }
 .footer-links a { color: var(--text-2); text-decoration: none; }
 .footer-links a:hover { color: var(--brand-dark); }
