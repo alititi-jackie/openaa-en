@@ -251,7 +251,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
   max-width: var(--maxw);
   min-height: 56px;
   margin: 0 auto;
-  padding: 8px 12px;
+  padding: 8px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -261,7 +261,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   color: var(--text);
   text-decoration: none;
@@ -317,7 +317,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 .site-header .header-actions .icon-btn {
   display: inline-flex;
