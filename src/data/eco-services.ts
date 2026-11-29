@@ -40,9 +40,9 @@ export const ECO_SERVICES: EcoService[] = [
     categoryIds: ['work', 'banking', 'shopping'],
   },
   {
-    id: 'numbermobi',
-    name: 'NumberMobi 手机靓号',
-    url: 'https://numbermobi.com/?utm_source=en.openaa.com&utm_medium=eco',
+    id: 'number',
+    name: 'OpenAA Number 手机靓号',
+    url: 'https://number.openaa.com/?utm_source=en.openaa.com&utm_medium=eco',
     description: '美国手机靓号选号',
     categoryIds: ['phone'],
   },

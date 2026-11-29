@@ -19,5 +19,5 @@ export const ECO_LINKS = [
   { href: 'https://go.openaa.com/', label: 'OpenAA 导航' },
   { href: 'https://dmv.openaa.com/', label: 'DMV 题库' },
   { href: 'https://tools.openaa.com/', label: '实用工具' },
-  { href: 'https://numbermobi.com/', label: 'NumberMobi 靓号' },
+  { href: 'https://number.openaa.com/', label: 'OpenAA Number 靓号' },
 ] as const;
