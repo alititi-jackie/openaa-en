@@ -13,5 +13,10 @@ for (const path of files) {
   const target = resolve(root,dest);
   await mkdir(dirname(target),{recursive:true});
   await writeFile(target,bytes);
+  if (path === 'sites.json') {
+    const config = resolve(root,'src/config/openaa-sites.json');
+    await mkdir(dirname(config),{recursive:true});
+    await writeFile(config,bytes);
+  }
 }
 console.log('OpenAA UI synced:',revision);
