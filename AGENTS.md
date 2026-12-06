@@ -1,0 +1,2 @@
+# OpenAA EN UI
+Use pinned OpenAA UI via scripts/sync-openaa-ui.mjs before production build. Shared layout, header, footer, brand assets and family links must not be independently redesigned. Keep EN manifest, navigation, learning functions, URLs and SEO. Update the pinned revision deliberately and verify build, mobile/desktop, menu, share and install. Never modify main OpenAA or Go homepage as part of EN changes.
