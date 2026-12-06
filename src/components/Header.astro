@@ -1,5 +1,6 @@
 ---
 import { NAV, SITE } from '../config/site';
+import sites from '../config/openaa-sites.json';
 
 interface Props {
   current?: string;
@@ -35,12 +36,7 @@ const { current = '/' } = Astro.props;
         </svg>
         </button>
         <nav class="oa-menu" id="sitesMenu" aria-label="OpenAA 家族站点" hidden>
-          <a href="https://openaa.com/" target="_blank" rel="noopener noreferrer">OpenAA</a>
-          <a href="https://go.openaa.com/" target="_blank" rel="noopener noreferrer">Go导航</a>
-          <a class="sites-self" href="https://en.openaa.com/" aria-current="true">EN英语</a>
-          <a href="https://dmv.openaa.com/" target="_blank" rel="noopener noreferrer">DMV题库</a>
-          <a href="https://tools.openaa.com/" target="_blank" rel="noopener noreferrer">Tools工具</a>
-          <a href="https://number.openaa.com/" target="_blank" rel="noopener noreferrer">Number手机靓号</a>
+          {sites.map(site => <a href={site.url} aria-current={site.id === 'en' ? 'true' : undefined} target={site.id === 'en' ? undefined : '_blank'} rel={site.id === 'en' ? undefined : 'noopener noreferrer'}>{site.label}</a>)}
         </nav>
       </div>
       <button class="oa-icon" type="button" data-share aria-label="分享当前页面" title="分享当前页面">
