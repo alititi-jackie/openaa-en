@@ -1,12 +1,6 @@
 ---
-const ECO_ROW = [
-  { label: 'OpenAA', href: 'https://openaa.com/' },
-  { label: 'Go导航', href: 'https://go.openaa.com/' },
-  { label: 'EN英语', href: 'https://en.openaa.com/', self: true },
-  { label: 'DMV题库', href: 'https://dmv.openaa.com/' },
-  { label: 'Tools工具', href: 'https://tools.openaa.com/' },
-  { label: 'Number手机靓号', href: 'https://number.openaa.com/' },
-];
+import sites from '../config/openaa-sites.json';
+const ECO_ROW = sites.map(site => ({label:site.label,href:site.url,self:site.id === 'en'}));
 ---
 
 <footer class="oa-footer">
