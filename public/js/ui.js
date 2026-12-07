@@ -177,11 +177,6 @@
     var t = e.target;
     if (!(t instanceof Element)) return;
 
-    var installBtn = t.closest('[data-install]');
-    if (installBtn) {
-      handleInstall();
-      return;
-    }
     var shareBtn = t.closest('[data-share]');
     if (shareBtn) {
       handleShare();
@@ -234,37 +229,6 @@
   });
 
   /* ---------- 安装到桌面 / 分享 ---------- */
-  var deferredPrompt = null;
-  var installDone = false;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-  });
-  window.addEventListener('appinstalled', function () {
-    installDone = true;
-    deferredPrompt = null;
-    toast('已添加到桌面');
-  });
-
-  function handleInstall() {
-    if (installDone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) {
-      toast('当前应用已经安装到桌面');
-      return;
-    }
-    if (deferredPrompt) {
-      var p = deferredPrompt;
-      deferredPrompt = null;
-      p.prompt();
-      if (p.userChoice) {
-        p.userChoice.then(function (choice) {
-          toast(choice && choice.outcome === 'accepted' ? '已提交安装请求，请按浏览器提示完成' : '已取消安装');
-        }).catch(function () {});
-      }
-      return;
-    }
-    toast('请用浏览器菜单中的"添加到主屏幕"安装');
-  }
-
   function handleShare() {
     var data = { title: document.title, url: window.location.href };
     if (window.navigator.share) {
