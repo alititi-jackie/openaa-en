@@ -16,19 +16,19 @@ const { en, zh, favId, favKind = 'phrase', detailHref } = Astro.props;
   <div class="en">{en}</div>
   <div class="zh">{zh}</div>
   <div class="ops">
-    <button type="button" class="btn small" data-speak={en} aria-label={`朗读：${en}`}>
+    <button type="button" class="oa-btn-secondary oa-btn-sm" data-speak={en} aria-label={`朗读：${en}`}>
       🔊 朗读
     </button>
-    <button type="button" class="btn small" data-speak-slow={en} aria-label={`慢速朗读：${en}`}>
+    <button type="button" class="oa-btn-secondary oa-btn-sm" data-speak-slow={en} aria-label={`慢速朗读：${en}`}>
       🐢 慢速
     </button>
-    <button type="button" class="btn small" data-copy={en} aria-label="复制英文">
+    <button type="button" class="oa-btn-secondary oa-btn-sm" data-copy={en} aria-label="复制英文">
       📋 复制
     </button>
     {favId && (
       <button
         type="button"
-        class="btn small"
+        class="oa-btn-secondary oa-btn-sm"
         data-fav={favId}
         data-kind={favKind}
         aria-pressed="false"
@@ -38,7 +38,7 @@ const { en, zh, favId, favKind = 'phrase', detailHref } = Astro.props;
       </button>
     )}
     {detailHref && (
-      <a class="btn small" href={detailHref}>
+      <a class="oa-btn-secondary oa-btn-sm" href={detailHref}>
         📖 详情
       </a>
     )}

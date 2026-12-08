@@ -67,16 +67,16 @@ const jsonLd = {
     <div class="en">{sc.featuredPhrase.en}</div>
     <div class="zh">{sc.featuredPhrase.zh}</div>
     <div class="ops">
-      <button type="button" class="btn primary" data-speak={sc.featuredPhrase.en}>
+      <button type="button" class="oa-btn" data-speak={sc.featuredPhrase.en}>
         🔊 朗读
       </button>
-      <button type="button" class="btn" data-speak-slow={sc.featuredPhrase.en} aria-label={`慢速朗读：${sc.featuredPhrase.en}`}>
+      <button type="button" class="oa-btn-secondary" data-speak-slow={sc.featuredPhrase.en} aria-label={`慢速朗读：${sc.featuredPhrase.en}`}>
         🐢 慢速
       </button>
-      <button type="button" class="btn" data-copy={sc.featuredPhrase.en}>📋 复制</button>
+      <button type="button" class="oa-btn-secondary" data-copy={sc.featuredPhrase.en}>📋 复制</button>
       <button
         type="button"
-        class="btn"
+        class="oa-btn-secondary"
         data-fav={entry.id}
         data-kind="scene"
         aria-pressed="false"
@@ -124,19 +124,19 @@ const jsonLd = {
   {vocab.length > 0 && (
     <>
       <h2>重点单词</h2>
-      <div class="pill-row">
+      <div class="oa-chips">
         {vocab.map((v) => (
-          <a class="pill" href={`/words/${v.id}/`}>{v.data.english}（{v.data.chinese}）</a>
+          <a href={`/words/${v.id}/`}>{v.data.english}（{v.data.chinese}）</a>
         ))}
       </div>
     </>
   )}
 
   <h2>所属分类</h2>
-  <div class="pill-row">
+  <div class="oa-chips">
     {sc.categoryIds.map((cid) => {
       const c = categoryById(cid);
-      return c && <a class="pill" href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
+      return c && <a href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
     })}
   </div>
 

@@ -129,12 +129,12 @@
     document.querySelectorAll('[data-cat-filter]').forEach(function (pill) {
       pill.addEventListener('click', function (e) {
         e.preventDefault();
-        document.querySelectorAll('[data-cat-filter]').forEach(function (p) { p.classList.remove('active'); });
+        document.querySelectorAll('[data-cat-filter]').forEach(function (p) { p.classList.remove('on'); });
         if (activeCat === pill.getAttribute('data-cat-filter')) {
           activeCat = null;
         } else {
           activeCat = pill.getAttribute('data-cat-filter');
-          pill.classList.add('active');
+          pill.classList.add('on');
         }
         run();
       });

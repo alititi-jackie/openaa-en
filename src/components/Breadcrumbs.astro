@@ -6,11 +6,10 @@ interface Props {
 
 const { items } = Astro.props;
 ---
-<nav class="crumbs" aria-label="面包屑">
+<nav class="oa-crumbs" aria-label="面包屑">
   {items.map((item, i) => (
     <>
-      {i > 0 && <span aria-hidden="true"> › </span>}
-      {item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}
+      {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
     </>
   ))}
 </nav>

@@ -17,11 +17,11 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
   <div id="fav-empty" class="empty" hidden>
     <p>还没有收藏。去词典、句子或情景页点 ⭐ 收藏实用的内容吧。</p>
     <p>
-      <a class="btn" href="/words/">去英语词典看看</a>
+      <a class="oa-btn-secondary" href="/words/">去英语词典看看</a>
     </p>
   </div>
   <div id="fav-actions" style="margin-top:24px" hidden>
-    <button type="button" class="btn" id="fav-clear">清空全部收藏</button>
+    <button type="button" class="oa-btn-secondary" id="fav-clear">清空全部收藏</button>
   </div>
 </BaseLayout>
 
@@ -67,10 +67,10 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
             var href = '/' + KIND_META[kind].path + '/' + encodeURIComponent(it.slug) + '/';
             return '<div class="say-row" data-fav-row><div class="en">' + esc(it.title) + '</div>' +
               '<div class="zh">' + esc(it.zh || '') + '</div>' +
-              '<div class="ops"><a class="btn small" href="' + href + '">查看详情 →</a>' +
-              '<button type="button" class="btn small" data-speak="' + esc(it.en || it.title) + '">🔊 朗读</button>' +
-              '<button type="button" class="btn small" data-speak-slow="' + esc(it.en || it.title) + '">🐢 慢速</button>' +
-              '<button type="button" class="btn small" data-unfav="' + esc(it.id) + '" data-kind="' + kind + '">取消收藏</button>' +
+              '<div class="ops"><a class="oa-btn-secondary oa-btn-sm" href="' + href + '">查看详情 →</a>' +
+              '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak="' + esc(it.en || it.title) + '">🔊 朗读</button>' +
+              '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak-slow="' + esc(it.en || it.title) + '">🐢 慢速</button>' +
+              '<button type="button" class="oa-btn-secondary oa-btn-sm" data-unfav="' + esc(it.id) + '" data-kind="' + kind + '">取消收藏</button>' +
               '</div></div>';
           }).join('') + '</section>';
         });

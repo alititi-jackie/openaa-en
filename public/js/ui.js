@@ -105,7 +105,7 @@
     box.innerHTML = list.slice(0, 8).map(function (r) {
       var path = KIND_PATH[r.kind] || 'words';
       var href = '/' + path + '/' + encodeURIComponent(r.id) + '/';
-      return '<a class="pill" href="' + href + '">' + escapeHtml(r.title) + '</a>';
+      return '<a href="' + href + '">' + escapeHtml(r.title) + '</a>';
     }).join('');
   }
   function escapeHtml(s) {

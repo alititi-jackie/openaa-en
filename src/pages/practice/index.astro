@@ -35,13 +35,13 @@ const phrases = await getCollection('phrases');
       <div class="en" style="font-size:20px">{p.data.english}</div>
       <div class="zh">{p.data.chinese}</div>
       <div class="ops">
-        <button type="button" class="btn primary" data-speak={p.data.english}>
+        <button type="button" class="oa-btn" data-speak={p.data.english}>
           🔊 朗读
         </button>
-        <button type="button" class="btn" data-speak-slow={p.data.english} aria-label={`慢速朗读：${p.data.english}`}>
+        <button type="button" class="oa-btn-secondary" data-speak-slow={p.data.english} aria-label={`慢速朗读：${p.data.english}`}>
           🐢 慢速
         </button>
-        <button type="button" class="btn" data-speak-repeat={p.data.english}>
+        <button type="button" class="oa-btn-secondary" data-speak-repeat={p.data.english}>
           🔁 再播一遍跟读
         </button>
       </div>

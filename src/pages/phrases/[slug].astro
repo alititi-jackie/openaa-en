@@ -75,10 +75,10 @@ const jsonLd = {
   <p style="font-size:1.15rem;color:var(--text-2)">{ph.chinese}</p>
 
   <div class="ops" style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
-    <button type="button" class="btn primary" data-speak={ph.english}>🔊 朗读</button>
-    <button type="button" class="btn" data-speak-slow={ph.english} aria-label={`慢速朗读：${ph.english}`}>🐢 慢速</button>
-    <button type="button" class="btn" data-copy={ph.english}>📋 复制</button>
-    <button type="button" class="btn" data-fav={entry.id} data-kind="phrase" aria-pressed="false">
+    <button type="button" class="oa-btn" data-speak={ph.english}>🔊 朗读</button>
+    <button type="button" class="oa-btn-secondary" data-speak-slow={ph.english} aria-label={`慢速朗读：${ph.english}`}>🐢 慢速</button>
+    <button type="button" class="oa-btn-secondary" data-copy={ph.english}>📋 复制</button>
+    <button type="button" class="oa-btn-secondary" data-fav={entry.id} data-kind="phrase" aria-pressed="false">
       ⭐ 收藏
     </button>
   </div>
@@ -100,10 +100,10 @@ const jsonLd = {
   )}
 
   <h2>所属分类</h2>
-  <div class="pill-row">
+  <div class="oa-chips">
     {ph.categoryIds.map((cid) => {
       const c = categoryById(cid);
-      return c && <a class="pill" href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
+      return c && <a href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
     })}
   </div>
 

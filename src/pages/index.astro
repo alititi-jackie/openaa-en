@@ -88,9 +88,9 @@ const ecoRecs = [
       />
       <div id="hero-results" class="search-results" role="listbox" aria-label="搜索建议"></div>
     </div>
-    <div class="pill-row" style="justify-content:center">
+    <div class="oa-chips" style="justify-content:center">
       {hotSearches.map((h) => (
-        <a class="pill" href={`/search/?q=${encodeURIComponent(h.q)}`}>{h.label}</a>
+        <a href={`/search/?q=${encodeURIComponent(h.q)}`}>{h.label}</a>
       ))}
     </div>
   </section>
@@ -137,7 +137,7 @@ const ecoRecs = [
   <section class="section" id="recent-section" hidden aria-label="最近学习">
     <h2>最近学习</h2>
     <p class="sub">继续上次的学习</p>
-    <div class="pill-row" id="recent-home"></div>
+    <div class="oa-chips" id="recent-home"></div>
   </section>
 
   <section class="section" aria-label="OpenAA 相关服务">

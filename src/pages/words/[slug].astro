@@ -62,16 +62,16 @@ const jsonLd = {
   <p style="font-size:1.25rem;color:var(--text-2);margin-top:4px">{w.chinese}</p>
 
   <div class="ops" style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
-    <button type="button" class="btn primary" data-speak={w.english} aria-label={`朗读：${w.english}`}>
+    <button type="button" class="oa-btn" data-speak={w.english} aria-label={`朗读：${w.english}`}>
       🔊 播放英文
     </button>
-    <button type="button" class="btn" data-speak-slow={w.english} aria-label={`慢速朗读：${w.english}`}>
+    <button type="button" class="oa-btn-secondary" data-speak-slow={w.english} aria-label={`慢速朗读：${w.english}`}>
       🐢 慢速
     </button>
-    <button type="button" class="btn" data-copy={w.english}>📋 复制</button>
+    <button type="button" class="oa-btn-secondary" data-copy={w.english}>📋 复制</button>
     <button
       type="button"
-      class="btn"
+      class="oa-btn-secondary"
       data-fav={entry.id}
       data-kind="word"
       aria-pressed="false"
@@ -90,10 +90,10 @@ const jsonLd = {
   ))}
 
   <h2>使用场景</h2>
-  <div class="pill-row">
+  <div class="oa-chips">
     {w.categoryIds.map((cid) => {
       const c = categoryById(cid);
-      return c && <a class="pill" href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
+      return c && <a href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>;
     })}
   </div>
 

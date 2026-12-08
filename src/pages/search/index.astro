@@ -21,18 +21,18 @@ import { CATEGORIES } from '../../data/categories';
       placeholder="输入中文或英文，例如：请假、pay stub……"
     />
   </div>
-  <div class="pill-row" aria-label="分类筛选">
+  <div class="oa-chips" aria-label="分类筛选">
     {CATEGORIES.map((c) => (
-      <a class="pill" href="#" data-cat-filter={c.id}>{c.icon} {c.nameCn}</a>
+      <a href="#" data-cat-filter={c.id}>{c.icon} {c.nameCn}</a>
     ))}
   </div>
   <p id="search-count" role="status" style="color:var(--text-3)"></p>
   <div id="search-results-full"></div>
   <div id="search-empty" class="empty" hidden>
     <p>输入关键词开始搜索，或浏览分类：</p>
-    <div class="pill-row" style="justify-content:center">
+    <div class="oa-chips" style="justify-content:center">
       {CATEGORIES.map((c) => (
-        <a class="pill" href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>
+        <a href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>
       ))}
     </div>
   </div>
