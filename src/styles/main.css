@@ -1,6 +1,6 @@
 :root {
-  --brand: #2563eb;
-  --brand-dark: #1d4ed8;
+  --brand: #1a73e8;
+  --brand-dark: #1765cc;
   --brand-soft: #eff6ff;
   --bg: #ffffff;
   --bg-soft: #f8fafc;
@@ -48,7 +48,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
   border: 2px solid var(--brand); border-radius: 999px; outline: none;
   font-family: var(--font);
 }
-.search-big input:focus { box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
+.search-big input:focus { box-shadow: 0 0 0 4px rgba(26,115,232,.15); }
 .search-results {
   position: absolute; top: calc(100% + 8px); left: 0; right: 0;
   background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
@@ -141,7 +141,7 @@ main { padding: 20px 0 48px; min-height: 60vh; }
 
 /* ---------- a11y / misc ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-:focus-visible { outline: 3px solid rgba(37,99,235,.4); outline-offset: 2px; }
+:focus-visible { outline: 3px solid rgba(26,115,232,.4); outline-offset: 2px; }
 .empty { text-align: center; color: var(--text-3); padding: 40px 0; }
 
 
