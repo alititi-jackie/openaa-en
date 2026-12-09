@@ -51,8 +51,8 @@ const { current = '/' } = Astro.props;
     </div>
   </div>
 </header>
-<nav class="oa-subnav" aria-label="频道导航">
-  <div class="oa-subnav-in">
+<nav class="oa-sitenav" aria-label="频道导航">
+  <div class="oa-sitenav-in">
     {NAV.map((item) => (
       <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
     ))}
