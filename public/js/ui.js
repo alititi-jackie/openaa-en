@@ -35,15 +35,11 @@
     });
   }
 
-  /* ---------- toast ---------- */
-  var toastTimer = null;
+  /* ---------- toast：走 ui 的 .oa-toast（window.OpenAAUI.toast） ---------- */
   function toast(msg) {
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    if (window.OpenAAUI && typeof window.OpenAAUI.toast === 'function') {
+      window.OpenAAUI.toast(msg);
+    }
   }
   window.enToast = toast;
 
