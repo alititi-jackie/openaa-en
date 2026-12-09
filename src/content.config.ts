@@ -104,6 +104,7 @@ const guides = defineCollection({
     category: z.enum(['watch', 'methods']),
     summary: z.string().min(1),
     publishedAt: z.string().min(1),
+    updatedAt: z.string().min(1),
     youtubeId: z.string().optional(),
     sections: z.array(guideSectionSchema).min(2),
     relatedSceneIds: z.array(z.string()).default([]),

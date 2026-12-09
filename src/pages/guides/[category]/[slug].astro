@@ -29,7 +29,7 @@ const relatedGuides = (art.relatedGuideIds || []).flatMap((id) => {
   return f ? [f] : [];
 });
 
-const title = art.seoTitle || `${art.title} - OpenAA`;
+const title = art.seoTitle || `${art.title}｜OpenAA 英语`;
 const description = art.seoDescription || art.summary;
 const canonicalPath = `/guides/${art.category}/${entry.id}/`;
 
@@ -40,6 +40,10 @@ const jsonLd = {
   description,
   inLanguage: 'zh-CN',
   datePublished: art.publishedAt,
+  dateModified: art.updatedAt,
+  articleSection: cat?.name ?? art.category,
+  author: { '@type': 'Organization', name: 'OpenAA 英语' },
+  publisher: { '@type': 'Organization', name: 'OpenAA 英语' },
   mainEntityOfPage: `${SITE.domain}${canonicalPath}`,
 };
 ---
@@ -60,9 +64,10 @@ const jsonLd = {
     ]}
   />
 
+  <div class="oa-content">
   <h1>{art.title}</h1>
-  <p class="guide-meta">{cat?.name} · 发布于 {art.publishedAt} · OpenAA 学习指南</p>
-  <p class="guide-lead">{art.summary}</p>
+  <p class="oa-article-meta">{cat?.name} · 发布 {art.publishedAt} · 更新 {art.updatedAt}</p>
+  <p class="oa-lead">{art.summary}</p>
 
   {
     art.youtubeId && (
@@ -88,6 +93,7 @@ const jsonLd = {
       </section>
     ))
   }
+  </div>
 
   {
     relatedScenes.length > 0 && (
@@ -123,16 +129,6 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .guide-meta {
-    color: var(--text-3);
-    font-size: 13px;
-    margin: 4px 0 14px;
-  }
-  .guide-lead {
-    font-size: 17px;
-    line-height: 1.8;
-    color: var(--text-2);
-  }
   .video-embed {
     aspect-ratio: 16 / 9;
     margin: 18px 0 6px;
