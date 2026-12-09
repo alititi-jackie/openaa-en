@@ -17,7 +17,7 @@ const words = (await getCollection('words')).filter((w) => w.data.categoryIds.in
 const phrases = (await getCollection('phrases')).filter((p) => p.data.categoryIds.includes(id));
 const scenes = (await getCollection('scenes')).filter((s) => s.data.categoryIds.includes(id));
 
-const title = `${cat.nameCn}英语｜${cat.nameEn} - OpenAA`;
+const title = `${cat.nameCn}英语｜${cat.nameEn}｜OpenAA 英语`;
 const description = `${cat.description}中英对照，含美式发音、实用例句和真实情景对话。`;
 const canonicalPath = `/categories/${cat.id}/`;
 
