@@ -4,6 +4,7 @@
     "astro": "^7.3.8"
   },
   "devDependencies": {
+    "playwright": "1.51.1",
     "typescript": "^5.6.0"
   },
   "name": "openaa-en",
@@ -15,6 +16,7 @@
     "gen-search": "node scripts/gen-search-index.mjs",
     "preview": "astro preview",
     "validate": "node scripts/validate.mjs",
+    "gate": "node tools/pr-gate.mjs",
     "prebuild": "node scripts/copy-assets.mjs && node scripts/sync-openaa-ui.mjs"
   },
   "type": "module",
