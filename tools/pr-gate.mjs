@@ -10,6 +10,7 @@
  * the allow file with a reason, so a human approves them explicitly — the
  * same pattern the Go Astro migration gate used, minus the frozen baseline:
  * the comparison target is always the PR's own base, so nothing goes stale.
+ * (Gate added 2026-12-09; see tools/pr-gate-allow.json for registered deltas.)
  */
 import fs from 'node:fs';
 import assert from 'node:assert';
