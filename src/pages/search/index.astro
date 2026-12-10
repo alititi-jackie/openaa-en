@@ -7,6 +7,7 @@ import { CATEGORIES } from '../../data/categories';
   title="搜索｜OpenAA 英语"
   description="搜索美国生活英语：输入中文或英文，查找单词、常用句子和情景对话。"
   canonicalPath="/search/"
+  current="/search/"
   noindex
   wide
 >
@@ -29,12 +30,7 @@ import { CATEGORIES } from '../../data/categories';
   <p id="search-count" role="status" style="color:var(--text-3)"></p>
   <div id="search-results-full"></div>
   <div id="search-empty" class="empty" hidden>
-    <p>输入关键词开始搜索，或浏览分类：</p>
-    <div class="oa-chips" style="justify-content:center">
-      {CATEGORIES.map((c) => (
-        <a href={`/categories/${c.id}/`}>{c.icon} {c.nameCn}</a>
-      ))}
-    </div>
+    <p>输入关键词开始搜索，或点上方分类筛选。</p>
   </div>
 </BaseLayout>
 
