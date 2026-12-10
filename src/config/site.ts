@@ -1,6 +1,5 @@
 export const SITE = {
   name: 'OpenAA 美国生活英语',
-  enName: 'OpenAA Everyday English',
   domain: 'https://en.openaa.com',
   tagline: '美国生活英语，查得到、听得懂、说得出。',
 } as const;

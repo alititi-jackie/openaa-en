@@ -7,3 +7,11 @@ dist/
 public/logo.png
 public/favicon.ico
 public/favicon/
+
+# 构建时由 gen-search 生成的搜索索引
+public/search-index.words.json
+public/search-index.phrases.json
+public/search-index.scenes.json
+
+# 构建时由 sync 生成的品牌图
+public/logo.webp

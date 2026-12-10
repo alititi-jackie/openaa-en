@@ -23,8 +23,6 @@
     paintSlowButtons();
   }
   window.enSpeechRate = loadRate();
-  window.enSetSpeechRate = saveRate;
-  window.enRates = { normal: NORMAL_RATE, slow: SLOW_RATE };
 
   /* 慢速按钮状态反馈 */
   function paintSlowButtons() {
@@ -41,7 +39,6 @@
       window.OpenAAUI.toast(msg);
     }
   }
-  window.enToast = toast;
 
   /* ---------- storage helpers ---------- */
   function readJson(key, fallback) {
@@ -158,7 +155,6 @@
       }, 60);
     } catch (e) { toast('朗读失败，请重试'); }
   }
-  window.enSpeak = speak;
 
   function hideSpeakButtons() {
     document.querySelectorAll('[data-speak],[data-speak-slow],[data-speak-repeat]').forEach(function (b) {
