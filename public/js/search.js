@@ -174,8 +174,8 @@
             groups[kind].slice(0, 30).map(function (h) {
               return '<div class="say-row"><div class="en">' + escapeHtml(h.item.title) + '</div>' +
                 '<div class="zh">' + escapeHtml(h.item.zh || '') + '</div>' +
-                '<div class="ops"><a class="btn small" href="' + itemUrl(h.kind, h.item) + '">查看详情 →</a>' +
-                '<button type="button" class="btn small" data-speak="' + escapeHtml(h.item.en || h.item.title) + '">🔊 朗读</button></div></div>';
+                '<div class="ops"><a class="oa-btn-secondary oa-btn-sm" href="' + itemUrl(h.kind, h.item) + '">查看详情 →</a>' +
+                '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak="' + escapeHtml(h.item.en || h.item.title) + '">🔊 朗读</button></div></div>';
             }).join('') + '</section>';
         }).join('');
       }).catch(function () {
