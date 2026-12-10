@@ -128,3 +128,6 @@ main { padding: 20px 0 48px; min-height: 60vh }
 .empty { text-align: center; color: var(--text-3); padding: 40px 0; }
 
 
+
+/* 页脚版权行两侧留空，避开右下角悬浮返回钮 */
+.oa-footer-copy { padding-inline: 64px; }

@@ -223,14 +223,20 @@
   /* ---------- 安装到桌面 / 分享 ---------- */
   function handleShare() {
     var data = { title: document.title, url: window.location.href };
+    var done = function () { toast('链接已复制'); };
+    function copyLink() {
+      if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
+        window.navigator.clipboard.writeText(data.url).then(done, function () { fallbackCopy(data.url); done(); });
+      } else { fallbackCopy(data.url); done(); }
+    }
     if (window.navigator.share) {
-      window.navigator.share(data).catch(function () {});
+      window.navigator.share(data).catch(function (err) {
+        // 用户取消不打扰；分享面板打不开时退回复制链接并提示
+        if (!err || err.name !== 'AbortError') copyLink();
+      });
       return;
     }
-    var done = function () { toast('链接已复制'); };
-    if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
-      window.navigator.clipboard.writeText(data.url).then(done, function () { fallbackCopy(data.url); done(); });
-    } else { fallbackCopy(data.url); done(); }
+    copyLink();
   }
 
   function fallbackCopy(text) {
@@ -285,4 +291,15 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+});
+
+/* 频道导航：窄屏时把当前频道滚入可视区 */
+document.addEventListener('DOMContentLoaded', function () {
+  var nav = document.querySelector('.oa-sitenav-in');
+  if (!nav) return;
+  var cur = nav.querySelector('a[aria-current="page"]');
+  if (!cur) return;
+  var navRect = nav.getBoundingClientRect();
+  var curRect = cur.getBoundingClientRect();
+  nav.scrollLeft += curRect.left - navRect.left - (nav.clientWidth - cur.offsetWidth) / 2;
 });

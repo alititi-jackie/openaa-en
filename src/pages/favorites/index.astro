@@ -52,7 +52,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
       window.enSearch.loadSearchIndex().then(function (idx) {
         var byId = {};
         ['words', 'phrases', 'scenes'].forEach(function (k) {
-          idx[k].forEach(function (it) { byId[k + ':' + it.id] = it; });
+          idx[k].forEach(function (it) { byId[k + ':' + it.slug] = it; });
         });
         var html = '';
         var total = 0;
@@ -70,7 +70,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
               '<div class="ops"><a class="oa-btn-secondary oa-btn-sm" href="' + href + '">查看详情 →</a>' +
               '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak="' + esc(it.en || it.title) + '">🔊 朗读</button>' +
               '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak-slow="' + esc(it.en || it.title) + '">🐢 慢速</button>' +
-              '<button type="button" class="oa-btn-secondary oa-btn-sm" data-unfav="' + esc(it.id) + '" data-kind="' + kind + '">取消收藏</button>' +
+              '<button type="button" class="oa-btn-secondary oa-btn-sm" data-unfav="' + esc(it.slug) + '" data-kind="' + kind + '">取消收藏</button>' +
               '</div></div>';
           }).join('') + '</section>';
         });
