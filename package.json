@@ -5,12 +5,13 @@
   },
   "devDependencies": {
     "playwright": "1.51.1",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "parse5": "7.3.0"
   },
   "name": "openaa-en",
   "private": true,
   "scripts": {
-    "build": "npm run gen-search && astro build && node scripts/alias-sitemap.mjs",
+    "build": "npm run gen-search && astro build && node scripts/alias-sitemap.mjs && node scripts/prepare-family.mjs dist https://en.openaa.com",
     "check": "astro check",
     "dev": "astro dev",
     "gen-search": "node scripts/gen-search-index.mjs",
