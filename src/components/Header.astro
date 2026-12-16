@@ -1,61 +1,13 @@
 ---
-import { NAV, SITE } from '../config/site';
-import sites from '../config/openaa-sites.json';
-
-interface Props {
-  current?: string;
-}
+import { NAV } from '../config/site';
+import { renderHeader, renderSitenav } from '../lib/openaa-ui/shell.mjs';
+interface Props { current?: string }
 const { current } = Astro.props;
+const header = renderHeader({siteId:'en', siteName:'EN英语', label:'英语频道',
+  home:'/', uiBase:'/openaa-ui/', logo:'/logo.webp'})
+  .replace('id="share-page"', 'id="share-page" data-share');
+const sitenav = renderSitenav([...NAV, {href:'/search/', label:'搜索'}]
+  .map(item => ({label:item.label, href:item.href, current:current === item.href})));
 ---
-<header class="oa-header">
-  <div class="oa-header-inner">
-    <a class="oa-brand" href="/" aria-label={SITE.name}>
-      <img src="/logo.webp" alt="OpenAA" width="34" height="34" />
-      <span class="oa-brand-word">
-        <b><em>Open</em>AA</b>
-        <i class="oa-dot" aria-hidden="true"></i>
-        <small>英语频道</small>
-      </span>
-    </a>
-    <div class="oa-actions" aria-label="页面操作">
-      <div class="oa-sites">
-        <button
-          class="oa-icon"
-          type="button"
-          data-sites-btn
-          aria-label="OpenAA 家族站点"
-          title="OpenAA 家族站点"
-          aria-expanded="false"
-          aria-controls="sitesMenu"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-        </svg>
-        </button>
-        <nav class="oa-menu" id="sitesMenu" aria-label="OpenAA 家族站点" hidden>
-          {sites.map(site => <a href={site.url} aria-current={site.id === 'en' ? 'true' : undefined} target={site.id === 'en' ? undefined : '_blank'} rel={site.id === 'en' ? undefined : 'noopener noreferrer'}>{site.label}</a>)}
-        </nav>
-      </div>
-      <button class="oa-icon" type="button" data-share aria-label="分享当前页面" title="分享当前页面">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="18" cy="5" r="3"></circle>
-          <circle cx="6" cy="12" r="3"></circle>
-          <circle cx="18" cy="19" r="3"></circle>
-          <path d="m8.7 10.7 6.6-4.4"></path>
-          <path d="m8.7 13.3 6.6 4.4"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
-</header>
-<nav class="oa-sitenav" aria-label="频道导航">
-  <div class="oa-sitenav-in">
-    {NAV.map((item) => (
-      <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a>
-    ))}
-    <a href="/search/" aria-current={current === '/search/' ? 'page' : undefined}>搜索</a>
-  </div>
-</nav>
+<Fragment set:html={header} />
+<Fragment set:html={sitenav} />
