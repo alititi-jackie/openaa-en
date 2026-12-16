@@ -11,7 +11,7 @@
   "name": "openaa-en",
   "private": true,
   "scripts": {
-    "build": "npm run gen-search && astro build && node scripts/alias-sitemap.mjs && node scripts/prepare-family.mjs dist https://en.openaa.com",
+    "build": "npm run gen-search && OA_UI_ROOT=src/lib/openaa-ui astro build && node scripts/alias-sitemap.mjs && node scripts/prepare-family.mjs dist https://en.openaa.com",
     "check": "astro check",
     "dev": "astro dev",
     "gen-search": "node scripts/gen-search-index.mjs",
