@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { renderAboutOpenAA } from '../../lib/openaa-ui/shell.mjs';
 ---
 <BaseLayout
   title="关于本站｜OpenAA 英语"
@@ -11,7 +12,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
   <h1>关于本站</h1>
   <p>
     <strong>OpenAA 美国生活英语</strong>（OpenAA Everyday English）是 OpenAA
-    生态下的免费英语学习网站，专为生活在美国、英语基础较弱的华人朋友设计。
+    系列中的免费英语学习网站，专为生活在美国、英语基础较弱的华人朋友设计。
   </p>
   <p>我们的目标很简单：<strong>美国生活英语，查得到、听得懂、说得出。</strong></p>
   <h2>我们提供什么</h2>
@@ -21,11 +22,14 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
     <li><strong>常用英语句子</strong>：请假、问价、预约等短句，即查即用。</li>
     <li><strong>发音练习</strong>：美式发音朗读和跟读，全部在浏览器里完成。</li>
   </ul>
-  <h2>我们不做什么</h2>
+  <p>学习内容涵盖工作与工资、工厂与维修、租房、购物、医疗、汽车驾驶、银行及日常社交等实际场景，帮助用户把英语用到日常生活中。</p>
+  <h2>使用与学习记录</h2>
   <ul>
     <li>不做在线课程、不做付费会员。</li>
     <li>不需要注册、不需要登录，打开就能用。</li>
-    <li>不收集姓名、邮箱、电话等个人信息。</li>
+    <li>收藏及学习记录保存在当前浏览器，清除本站浏览数据后可能丢失；详细说明见<a href="/privacy/">隐私政策</a>。</li>
   </ul>
-  <p>本站是 OpenAA 生态的一部分，更多服务请访问 <a href="https://openaa.com/">OpenAA 主站</a>。</p>
+  <Fragment set:html={renderAboutOpenAA()} />
+  <h2>联系我们</h2>
+  <p>欢迎通过<a href="https://go.openaa.com/feedback/?site=en">联系与反馈</a>提出英语表达纠错、学习内容建议或功能问题。</p>
 </BaseLayout>

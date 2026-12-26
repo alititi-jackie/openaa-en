@@ -1,14 +1,48 @@
 {
   "pages": {
-    "index.html": {"widths": "all", "reason": "频道栏由 .oa-subnav 换成 .oa-sitenav（吸顶+与 Go 同款），全站页首视觉变化，Feng 2026-12-09 批准"},
-    "guides/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "guides/methods/zero-beginner-us-life/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "scenes/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "scenes/ask-for-check/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "words/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "words/absence/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "phrases/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "favorites/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"},
-    "search/index.html": {"widths": "all", "reason": "同上：频道栏换 .oa-sitenav"}
+    "index.html": {
+      "widths": "all",
+      "reason": "频道栏由 .oa-subnav 换成 .oa-sitenav（吸顶+与 Go 同款），全站页首视觉变化，Feng 2026-12-09 批准"
+    },
+    "guides/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "guides/methods/zero-beginner-us-life/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "scenes/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "scenes/ask-for-check/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "words/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "words/absence/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "phrases/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "favorites/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "search/index.html": {
+      "widths": "all",
+      "reason": "同上：频道栏换 .oa-sitenav"
+    },
+    "about/index.html": {
+      "widths": "all",
+      "reason": "2026-12-26 站长批准：关于本站统一品牌介绍及本站功能说明；仅该页正文变化。"
+    }
   }
 }
