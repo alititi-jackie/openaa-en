@@ -62,6 +62,7 @@ let checkedLinks = 0;
 for (const p of pages) {
   const html = readFileSync(p, 'utf8');
   const rel = p.slice(dist.length);
+  if (!rel.endsWith('/404.html') && html.includes('class="oa-header"') && html.split('src="https://openaa.com/analytics/tracker.js"').length - 1 !== 1) errors.push(`${rel}: 页面统计脚本缺失或重复`);
   if (!/<title>[^<]{6,}<\/title>/.test(html)) errors.push(`${rel}: 缺 title`);
   if (!/<meta name="description" content="[^"]{20,}"/.test(html)) warns.push(`${rel}: description 缺失或过短`);
   if (!/<link rel="canonical" href="https:\/\/en\.openaa\.com[^"]*"/.test(html))
@@ -80,6 +81,12 @@ for (const p of pages) {
   }
 }
 console.log(`internal links checked: ${checkedLinks}`);
+
+for (const route of ['index.html', 'privacy/index.html']) {
+  const html = readFileSync(join(dist, route), 'utf8');
+  if (html.split('src="https://openaa.com/analytics/tracker.js"').length - 1 !== 1) errors.push(`${route}: 页面统计脚本缺失或重复`);
+  if (route.includes('privacy') && !html.includes('网站访问统计')) errors.push('隐私统计声明缺失');
+}
 
 // 3. 404 页
 if (!existsSync(join(dist, '404.html'))) warns.push('缺 404.html');
