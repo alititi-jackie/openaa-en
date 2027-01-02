@@ -58,6 +58,26 @@ for (const p of pages) {
   const url = rel.endsWith('/index.html') ? rel.slice(0, -10) || '/' : rel;
   urlToFile.set(url, p);
 }
+// Search results are generated in JS, so normal HTML href validation alone misses them.
+for (const kind of ['words', 'phrases', 'scenes']) {
+  const file = join(dist, 'search-index.' + kind + '.json');
+  if (!existsSync(file)) continue;
+  try {
+    const items = JSON.parse(readFileSync(file, 'utf8'));
+    if (!Array.isArray(items)) throw new Error('not an array');
+    const seen = new Set();
+    for (const item of items) {
+      if (typeof item?.slug !== 'string' || !item.slug || seen.has(item.slug) ||
+          !Array.isArray(item.aliases) || !Array.isArray(item.cat)) {
+        errors.push(kind + ': 无效或重复搜索记录 ' + item?.slug); continue;
+      }
+      seen.add(item.slug);
+      if (!urlToFile.has('/' + kind + '/' + encodeURIComponent(item.slug) + '/'))
+        errors.push(kind + ': 搜索结果无详情页 ' + item.slug);
+    }
+    console.log(kind + ' search entries: ' + seen.size);
+  } catch (error) { errors.push(kind + ': 无效搜索索引 ' + error.message); }
+}
 let checkedLinks = 0;
 for (const p of pages) {
   const html = readFileSync(p, 'utf8');

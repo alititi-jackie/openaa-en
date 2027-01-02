@@ -38,18 +38,25 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
-    function getFavs() {
-      try {
-        var f = JSON.parse(localStorage.getItem('openaa-en:favs') || '{}');
-        return { word: f.word || [], phrase: f.phrase || [], scene: f.scene || [] };
-      } catch (e) { return { word: [], phrase: [], scene: [] }; }
-    }
+    var seq = 0;
     function render() {
-      var favs = getFavs();
+      var my = ++seq;
+      var favs = window.enUI.getFavs();
       var box = document.getElementById('fav-list');
       var empty = document.getElementById('fav-empty');
       var actions = document.getElementById('fav-actions');
+      box.innerHTML = '';
+      empty.hidden = true;
+      actions.hidden = true;
+      if (!favs) {
+        box.textContent = '无法读取收藏，请检查浏览器存储设置后重试。';
+        return;
+      }
+      var savedCount = Object.values(favs).reduce(function (sum, list) { return sum + list.length; }, 0);
+      if (!savedCount) { empty.hidden = false; return; }
+      actions.hidden = false;
       window.enSearch.loadSearchIndex().then(function (idx) {
+        if (my !== seq) return;
         var byId = {};
         ['words', 'phrases', 'scenes'].forEach(function (k) {
           idx[k].forEach(function (it) { byId[k + ':' + it.slug] = it; });
@@ -75,8 +82,18 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
           }).join('') + '</section>';
         });
         box.innerHTML = html;
-        empty.hidden = total > 0;
-        actions.hidden = total === 0;
+        if (total < savedCount) {
+          var note = document.createElement('p');
+          note.textContent = '部分收藏内容暂无法显示，原收藏记录已保留。';
+          box.appendChild(note);
+        }
+        window.enUI.refreshControls();
+      }).catch(function () {
+        if (my !== seq) return;
+        box.textContent = '收藏内容加载失败，收藏记录已保留。';
+        var retry = document.createElement('button');
+        retry.type = 'button'; retry.className = 'oa-btn-secondary'; retry.textContent = '重试';
+        retry.addEventListener('click', render); box.appendChild(retry);
       });
     }
     window.enFavsChanged = render;
@@ -84,8 +101,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
         if (confirm('确定清空全部收藏吗？')) {
-          try { localStorage.removeItem('openaa-en:favs'); } catch (e) {}
-          render();
+          if (window.enUI.clearFavs()) render();
         }
       });
     }

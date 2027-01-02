@@ -33,6 +33,10 @@ jobs:
         run: npm run build
       - name: Validate
         run: npm run validate
+      - name: Search and offline unit regression
+        run: node tools/reliability-unit.mjs
+      - name: Learning functionality browser regression
+        run: node tools/reliability-browser.mjs
       - name: Build the PR base for the render gate
         if: github.event_name == 'pull_request'
         run: |
@@ -64,3 +68,33 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Checkout deployed source
+        uses: actions/checkout@v4
+      - name: Verify published EN learning assets and routes
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.parse import urlsplit
+          origin = 'https://en.openaa.com'
+          def read(path):
+              with urlopen(origin+path+'?release='+os.environ['GITHUB_SHA'], timeout=20) as response:
+                  assert urlsplit(response.geturl()).path == path, path
+                  return response.read()
+          for attempt in range(6):
+              try:
+                  for path in ['/js/search.js','/js/ui.js','/sw.js']:
+                      assert read(path) == Path('public'+path).read_bytes(), path
+                  words = json.loads(read('/search-index.words.json'))
+                  assert any(w['slug']=='pay-stub' and w['en']=='pay stub' for w in words)
+                  for path in ['/', '/words/pay-stub/', '/practice/', '/search/', '/favorites/']:
+                      html = read(path).decode()
+                      assert 'rel="canonical" href="'+origin+path+'"' in html, path
+                  print('Published EN learning scripts and representative routes verified')
+                  break
+              except Exception as error:
+                  if attempt == 5: raise
+                  print(error, flush=True)
+                  time.sleep(10)
+          PY

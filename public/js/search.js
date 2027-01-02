@@ -3,60 +3,65 @@
   'use strict';
 
   var IDX = null;
+  var pendingIndex = null;
   var KIND_LABEL = { words: '词典', phrases: '常用句子', scenes: '情景英语' };
   var KIND_PATH = { words: 'words', phrases: 'phrases', scenes: 'scenes' };
 
   function loadSearchIndex() {
     if (IDX) return Promise.resolve(IDX);
-    return Promise.all([
-      fetch('/search-index.words.json').then(function (r) { return r.json(); }),
-      fetch('/search-index.phrases.json').then(function (r) { return r.json(); }),
-      fetch('/search-index.scenes.json').then(function (r) { return r.json(); }),
-    ]).then(function (parts) {
+    if (pendingIndex) return pendingIndex;
+    pendingIndex = Promise.all(['words', 'phrases', 'scenes'].map(function (kind) {
+      return fetch('/search-index.' + kind + '.json').then(function (r) {
+        if (!r.ok) throw new Error('搜索索引加载失败');
+        return r.json();
+      }).then(function (items) {
+        if (!Array.isArray(items) || items.some(function (item) {
+          return !item || typeof item.slug !== 'string' || !Array.isArray(item.cat) || !Array.isArray(item.aliases);
+        })) throw new Error('搜索索引格式错误');
+        return items;
+      });
+    })).then(function (parts) {
       IDX = { words: parts[0], phrases: parts[1], scenes: parts[2] };
       return IDX;
-    });
+    }).finally(function () { pendingIndex = null; });
+    return pendingIndex;
   }
 
-  /** 归一化：小写、去标点符号（保留中英文字符数字） */
   function normalize(s) {
-    return String(s || '')
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    return String(s || '').normalize('NFKC').toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
-
-  /** 评分：标题命中 > 别名命中 > 正文命中 */
-  function scoreItem(item, nq) {
-    if (!nq) return 0;
-    var score = 0;
-    var titleN = normalize(item.title);
-    var enN = normalize(item.en);
-    var zhN = normalize(item.zh);
-    if (titleN && titleN.indexOf(nq) >= 0) score += 10;
-    var aliasHit = (item.aliases || []).some(function (a) {
-      return normalize(a).indexOf(nq) >= 0;
-    });
-    if (aliasHit) score += 7;
-    if (enN && enN.indexOf(nq) >= 0) score += 6;
-    if (zhN && zhN.indexOf(nq) >= 0) score += 4;
-    // 英文单词前缀加分（如搜 "pay" 命中 "pay stub"）
-    var hit = enN.split(' ').some(function (w) { return w.indexOf(nq) === 0 && w.length > nq.length; });
-    if (hit) score += 3;
-    return score;
+  function compact(s) { return s.replace(/ /g, ''); }
+  function matchScore(field, query) {
+    var f = normalize(field);
+    if (!f) return 0;
+    if (f === query) return 100;
+    if (f.startsWith(query)) return 60;
+    if (f.includes(query)) return 40;
+    if (compact(f) === compact(query)) return 35;
+    if (compact(f).includes(compact(query))) return 20;
+    if (query.split(' ').every(function (part) { return f.includes(part); })) return 10;
+    return 0;
   }
-
+  function scoreItem(item, query) {
+    var scores = [
+      matchScore(item.title, query),
+      matchScore(item.en, query),
+      matchScore(item.zh, query),
+    ];
+    (item.aliases || []).forEach(function (alias) { scores.push(matchScore(alias, query)); });
+    return Math.max.apply(null, scores);
+  }
   function searchAll(query, catFilter) {
+    var nq = normalize(query);
+    if (!nq) return Promise.resolve([]);
     return loadSearchIndex().then(function (idx) {
-      var nq = normalize(query).replace(/ /g, '');
-      if (!nq) return [];
       var out = [];
       ['words', 'phrases', 'scenes'].forEach(function (kind) {
         idx[kind].forEach(function (item) {
-          if (catFilter && (item.cat || []).indexOf(catFilter) < 0) return;
-          var s = scoreItem(item, nq);
-          if (s > 0) out.push({ kind: kind, item: item, score: s });
+          if (catFilter && item.cat.indexOf(catFilter) < 0) return;
+          var score = scoreItem(item, nq);
+          if (score > 0) out.push({ kind: kind, item: item, score: score });
         });
       });
       out.sort(function (a, b) { return b.score - a.score; });
@@ -79,11 +84,14 @@
     if (!inputEl || !resultsEl) return;
     var timer = null;
     var seq = 0;
-    function close() { resultsEl.classList.remove('open'); resultsEl.innerHTML = ''; }
+    function close() {
+      ++seq; clearTimeout(timer); timer = null;
+      resultsEl.classList.remove('open'); resultsEl.innerHTML = '';
+    }
     inputEl.addEventListener('input', function () {
-      if (timer) clearTimeout(timer);
+      close();
       var q = inputEl.value.trim();
-      if (!q) { close(); return; }
+      if (!q) return;
       var my = ++seq;
       timer = setTimeout(function () {
         searchAll(q).then(function (hits) {
@@ -100,7 +108,11 @@
             }).join('');
           }
           resultsEl.classList.add('open');
-        }).catch(function () { close(); });
+        }).catch(function () {
+          if (my !== seq) return;
+          resultsEl.innerHTML = '<a href="/search/?q=' + encodeURIComponent(q) + '">搜索加载失败，请重试</a>';
+          resultsEl.classList.add('open');
+        });
       }, 200);
     });
     inputEl.addEventListener('keydown', function (e) {
@@ -125,7 +137,7 @@
     var q = (params.get('q') || '').trim();
     input.value = q;
 
-    var activeCat = null;
+    var activeCat = null, seq = 0, timer = null;
     document.querySelectorAll('[data-cat-filter]').forEach(function (pill) {
       pill.addEventListener('click', function (e) {
         e.preventDefault();
@@ -136,28 +148,40 @@
           activeCat = pill.getAttribute('data-cat-filter');
           pill.classList.add('on');
         }
-        run();
+        commitQuery();
       });
     });
 
+    function commitQuery() {
+      clearTimeout(timer); timer = null;
+      q = input.value.trim();
+      window.history.replaceState(null, '', '/search/?q=' + encodeURIComponent(q));
+      run();
+    }
+    input.addEventListener('input', function () {
+      ++seq;
+      clearTimeout(timer);
+      if (!input.value.trim()) { commitQuery(); return; }
+      box.innerHTML = '';
+      if (count) count.textContent = '';
+      if (empty) empty.hidden = true;
+      timer = setTimeout(commitQuery, 200);
+    });
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        var nq = input.value.trim();
-        window.history.replaceState(null, '', '/search/?q=' + encodeURIComponent(nq));
-        q = nq;
-        run();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); commitQuery(); }
     });
 
     function run() {
+      var my = ++seq;
+      box.innerHTML = '';
+      if (count) count.textContent = '';
       if (!q) {
-        box.innerHTML = '';
-        if (count) count.textContent = '';
         if (empty) empty.hidden = false;
         return;
       }
+      if (empty) empty.hidden = true;
       searchAll(q, activeCat).then(function (hits) {
+        if (my !== seq) return;
         if (!hits.length) {
           box.innerHTML = '';
           if (count) count.textContent = '没有找到与“' + q + '”相关的内容';
@@ -178,7 +202,9 @@
                 '<button type="button" class="oa-btn-secondary oa-btn-sm" data-speak="' + escapeHtml(h.item.en || h.item.title) + '">🔊 朗读</button></div></div>';
             }).join('') + '</section>';
         }).join('');
+        if (window.enUI) window.enUI.refreshControls();
       }).catch(function () {
+        if (my !== seq) return;
         if (count) count.textContent = '搜索加载失败，请刷新重试';
       });
     }
@@ -187,6 +213,7 @@
 
   window.enSearch = {
     loadSearchIndex: loadSearchIndex,
+    searchAll: searchAll,
     wireSearch: wireSearch,
     renderSearchPage: renderSearchPage,
   };
