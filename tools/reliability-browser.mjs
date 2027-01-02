@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import {chromium} from 'playwright';
 const origin='http://127.0.0.1:8130';
 const server=spawn('python3',['-m','http.server','8130','--bind','127.0.0.1','--directory','dist'],{stdio:'ignore'});
@@ -81,7 +82,10 @@ try{
       await page.locator('[data-speak-slow]').first().click();assert(await slow.isChecked());
       await page.goto(origin+path);
       const fav=page.locator('[data-fav]').first();
-      await page.evaluate(()=>{window.__denyWrites=true;});
+      await page.evaluate(()=>{window.__denyReads=true;});
+      await fav.click();await textIs(page,'.oa-toast','无法读取收藏，请检查浏览器存储设置');
+      assert.equal(await fav.getAttribute('aria-pressed'),'false');
+      await page.evaluate(()=>{window.__denyReads=false;window.__denyWrites=true;});
       await fav.click();await textIs(page,'.oa-toast','收藏修改失败，请重试');
       assert.equal(await fav.getAttribute('aria-pressed'),'false');
       await page.evaluate(()=>{window.__denyWrites=false;});
@@ -119,6 +123,10 @@ try{
     await page.goto(origin+'/search/?q=pay%20stub');
     await page.locator('#search-results-full a[href="'+path+'"]').waitFor();
     await page.waitForFunction(async()=>!!await (await caches.open('openaa-en-v2')).match('/words/pay-stub/'));
+    // Stop the isolated server as well: CDP's page offline switch alone may not
+    // affect networking in a separate service worker process.
+    assert.equal(await page.evaluate(async()=>!!await (await caches.open('openaa-en-v2')).match('/words/absence/',{ignoreSearch:true})),false,'chosen page must be uncached');
+    const exited=once(server,'exit'); server.kill(); await exited;
     await ctx.setOffline(true);
     await page.goto(origin+'/search/?q=paystub');
     await page.locator('#search-results-full a[href="'+path+'"]').waitFor();
