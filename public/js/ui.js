@@ -18,8 +18,9 @@
     return NORMAL_RATE;
   }
   function saveRate(v) {
+    if (v !== NORMAL_RATE && v !== SLOW_RATE) return;
     window.enSpeechRate = v;
-    try { localStorage.setItem(RATE_KEY, String(v)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(RATE_KEY, String(v)); } catch (e) { toast('语速已切换，但无法保存偏好'); }
     paintSlowButtons();
   }
   window.enSpeechRate = loadRate();
@@ -27,6 +28,7 @@
   /* 慢速按钮状态反馈 */
   function paintSlowButtons() {
     var slow = window.enSpeechRate === SLOW_RATE;
+    document.querySelectorAll('input[name="rate"]').forEach(function (r) { r.checked = Number(r.value) === window.enSpeechRate; });
     document.querySelectorAll('[data-speak-slow]').forEach(function (b) {
       b.setAttribute('aria-pressed', slow ? 'true' : 'false');
       b.classList.toggle('active', slow);
@@ -45,32 +47,48 @@
     try {
       var raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : fallback;
-    } catch (e) { return fallback; }
+    } catch (e) { return null; }
   }
   function writeJson(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
   }
 
   /* ---------- 收藏 ---------- */
   function getFavs() {
-    var f = readJson(FAV_KEY, {});
-    return { word: f.word || [], phrase: f.phrase || [], scene: f.scene || [] };
+    try {
+      var f = JSON.parse(localStorage.getItem(FAV_KEY) || '{}');
+      if (!f || typeof f !== 'object' || Array.isArray(f)) throw new Error('invalid favorites');
+      return Object.fromEntries(Object.keys(KIND_PATH).map(function (kind) {
+        var list = f[kind] == null ? [] : f[kind];
+        if (!Array.isArray(list) || list.some(function (id) { return typeof id !== 'string'; })) throw new Error('invalid favorites');
+        return [kind, list.slice()];
+      }));
+    } catch (e) { return null; }
   }
-  function isFaved(kind, id) {
-    return (getFavs()[kind] || []).indexOf(id) >= 0;
-  }
-  function toggleFav(kind, id) {
+  function updateFav(kind, id, removeOnly) {
     var favs = getFavs();
-    var list = favs[kind] || (favs[kind] = []);
-    var i = list.indexOf(id);
-    if (i >= 0) { list.splice(i, 1); toast('已取消收藏'); }
-    else { list.push(id); toast('已收藏'); }
-    writeJson(FAV_KEY, favs);
-    return i < 0;
+    if (!favs || !Object.hasOwn(KIND_PATH, kind) || !id) {
+      toast('无法读取收藏，请检查浏览器存储设置'); return false;
+    }
+    var list = favs[kind], on = list.indexOf(id) >= 0;
+    if (on) favs[kind] = list.filter(function (entry) { return entry !== id; });
+    else if (removeOnly) return true;
+    else list.push(id);
+    if (!writeJson(FAV_KEY, favs)) { toast('收藏修改失败，请重试'); return false; }
+    toast(on ? '已取消收藏' : '已收藏');
+    paintFavButtons();
+    return true;
+  }
+  function clearFavs() {
+    try { localStorage.removeItem(FAV_KEY); toast('已清空收藏'); return true; }
+    catch (e) { toast('清空收藏失败，请重试'); return false; }
   }
   function paintFavButtons() {
+    var favs = getFavs();
+    if (!favs) return;
     document.querySelectorAll('[data-fav]').forEach(function (btn) {
-      var on = isFaved(btn.getAttribute('data-kind') || 'phrase', btn.getAttribute('data-fav'));
+      var kind = btn.getAttribute('data-kind') || 'phrase';
+      var on = (favs[kind] || []).indexOf(btn.getAttribute('data-fav')) >= 0;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
@@ -84,7 +102,8 @@
     var title = marker.getAttribute('data-title');
     if (!kind || !id || !title) return;
     var list = readJson(RECENT_KEY, []);
-    list = list.filter(function (r) { return !(r.kind === kind && r.id === id); });
+    if (!Array.isArray(list)) return;
+    list = list.filter(function (r) { return r && !(r.kind === kind && r.id === id); });
     list.unshift({ kind: kind, id: id, title: title, ts: Date.now() });
     writeJson(RECENT_KEY, list.slice(0, 30));
   }
@@ -92,6 +111,8 @@
     var box = document.getElementById('recent-home');
     if (!box) return;
     var list = readJson(RECENT_KEY, []);
+    if (!Array.isArray(list)) return;
+    list = list.filter(function (r) { return r && typeof r.id === 'string' && typeof r.title === 'string' && Object.hasOwn(KIND_PATH, r.kind); });
     if (!list.length) return;
     var section = document.getElementById('recent-section');
     if (section) section.hidden = false;
@@ -109,7 +130,8 @@
 
   /* ---------- 朗读 (Web Speech API) ---------- */
   var voices = [];
-  var speechOK = 'speechSynthesis' in window;
+  var speechOK = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  var speechSeq = 0, speechTimer = null, utterance = null;
 
   function pickVoice() {
     if (!voices.length) return null;
@@ -138,22 +160,41 @@
     try { voices = window.speechSynthesis.getVoices(); } catch (e) { voices = []; }
     updateVoiceStatus();
   }
-  function speak(text, rate) {
+  function stopSpeech() {
+    ++speechSeq;
+    clearTimeout(speechTimer); speechTimer = null; utterance = null;
+    if (speechOK) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function speak(text, rate, repeats) {
     if (!speechOK) { toast('当前浏览器不支持朗读'); return; }
-    try {
-      window.speechSynthesis.cancel();
-      /* Chrome 已知问题：cancel 后立即 speak 可能被吞掉，加一点延迟 */
-      setTimeout(function () {
-        try {
-          var u = new SpeechSynthesisUtterance(text);
-          var v = pickVoice();
-          if (v) u.voice = v;
-          u.lang = 'en-US';
-          u.rate = rate || window.enSpeechRate || NORMAL_RATE;
-          window.speechSynthesis.speak(u);
-        } catch (e) { toast('朗读失败，请重试'); }
-      }, 60);
-    } catch (e) { toast('朗读失败，请重试'); }
+    if (!text.trim()) return;
+    stopSpeech();
+    var my = speechSeq, remaining = repeats || 1;
+    var selectedRate = rate || window.enSpeechRate || NORMAL_RATE;
+    function next() {
+      speechTimer = null;
+      if (my !== speechSeq) return;
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        utterance = u;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.lang = 'en-US'; u.rate = selectedRate;
+        u.onend = function () {
+          if (my !== speechSeq) return;
+          utterance = null;
+          if (--remaining > 0) speechTimer = setTimeout(next, 60);
+        };
+        u.onerror = function (e) {
+          if (my !== speechSeq) return;
+          utterance = null;
+          if (e.error !== 'canceled' && e.error !== 'interrupted') toast('朗读失败，请重试');
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) { utterance = null; toast('朗读失败，请重试'); }
+    }
+    // Preserve the existing delay after cancel for browser compatibility.
+    speechTimer = setTimeout(next, 60);
   }
 
   function hideSpeakButtons() {
@@ -191,71 +232,60 @@
     if (repeatBtn) {
       var r2 = parseFloat(repeatBtn.getAttribute('data-rate') || String(window.enSpeechRate || NORMAL_RATE)) || NORMAL_RATE;
       var txt = repeatBtn.getAttribute('data-speak-repeat') || '';
-      speak(txt, r2);
-      setTimeout(function () { speak(txt, r2); }, 1800);
+      speak(txt, r2, 2);
       return;
     }
     var copyBtn = t.closest('[data-copy]');
     if (copyBtn) {
       var text = copyBtn.getAttribute('data-copy') || '';
-      var done = function () { toast('已复制'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-      } else { fallbackCopy(text); done(); }
+      copyText(text, '已复制', '复制失败，请手动复制');
       return;
     }
     var favBtn = t.closest('[data-fav]');
     if (favBtn) {
-      var on = toggleFav(favBtn.getAttribute('data-kind') || 'phrase', favBtn.getAttribute('data-fav'));
-      favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      updateFav(favBtn.getAttribute('data-kind') || 'phrase', favBtn.getAttribute('data-fav'), false);
       return;
     }
     var unfavBtn = t.closest('[data-unfav]');
     if (unfavBtn) {
-      toggleFav(unfavBtn.getAttribute('data-kind') || 'phrase', unfavBtn.getAttribute('data-unfav'));
-      var row = unfavBtn.closest('[data-fav-row]');
-      if (row) row.remove();
-      if (window.enFavsChanged) window.enFavsChanged();
+      if (updateFav(unfavBtn.getAttribute('data-kind') || 'phrase', unfavBtn.getAttribute('data-unfav'), true)) {
+        if (window.enFavsChanged) window.enFavsChanged();
+      }
       return;
     }
   });
 
   /* ---------- 安装到桌面 / 分享 ---------- */
-  function handleShare() {
-    var data = { title: document.title, url: window.location.href };
-    var done = function () { toast('链接已复制'); };
-    function copyLink() {
-      if (window.navigator.clipboard && window.navigator.clipboard.writeText) {
-        window.navigator.clipboard.writeText(data.url).then(done, function () { fallbackCopy(data.url); done(); });
-      } else { fallbackCopy(data.url); done(); }
-    }
-    if (window.navigator.share) {
-      window.navigator.share(data).catch(function (err) {
-        // 用户取消不打扰；分享面板打不开时退回复制链接并提示
-        if (!err || err.name !== 'AbortError') copyLink();
+  async function copyText(text, success, failure) {
+    try {
+      var ok = window.OpenAAUI && typeof window.OpenAAUI.copyText === 'function' && await window.OpenAAUI.copyText(text);
+      toast(ok ? success : failure);
+    } catch (e) { toast(failure); }
+  }
+  async function handleShare() {
+    try {
+      if (!window.OpenAAUI || typeof window.OpenAAUI.share !== 'function') throw new Error('share unavailable');
+      await window.OpenAAUI.share({ title: document.title, url: window.location.href }, function (ok) {
+        toast(ok ? '链接已复制' : '分享失败，请手动复制链接');
       });
-      return;
-    }
-    copyLink();
+    } catch (e) { toast('分享失败，请手动复制链接'); }
   }
 
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch (e) { /* ignore */ }
+  function refreshControls() {
+    paintFavButtons(); paintSlowButtons();
+    if (!speechOK) hideSpeakButtons();
   }
+  window.enUI = { getFavs: getFavs, clearFavs: clearFavs, refreshControls: refreshControls };
+  document.addEventListener('change', function (e) {
+    if (e.target instanceof Element && e.target.matches('input[name="rate"]') && e.target.checked) {
+      stopSpeech(); saveRate(Number(e.target.value));
+    }
+  });
+  window.addEventListener('pagehide', stopSpeech);
 
   /* ---------- 初始化 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
-    paintFavButtons();
-    paintSlowButtons();
+    refreshControls();
     recordRecent();
     renderRecentHome();
     if ('serviceWorker' in navigator) {
@@ -279,17 +309,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var btn = document.querySelector('[data-sites-btn]');
   var menu = document.getElementById('sitesMenu');
   if (!btn || !menu) return;
-  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-  btn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var open = menu.hidden;
-    menu.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', function (e) {
-    if (!menu.hidden && !menu.contains(e.target)) close();
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  if (!window.OpenAAUI || typeof window.OpenAAUI.bindMenu !== 'function') return;
+  var close = window.OpenAAUI.bindMenu(btn, menu);
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
 });
 

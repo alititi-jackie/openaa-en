@@ -49,17 +49,3 @@ const phrases = await getCollection('phrases');
   ))}
   {phrases.length === 0 && <p class="empty">练习句子正在准备中，敬请期待。</p>}
 </BaseLayout>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var rates = window.enRates || { normal: 0.9, slow: 0.6 };
-    var current = window.enSpeechRate || rates.normal;
-    var radios = document.querySelectorAll('input[name="rate"]');
-    radios.forEach(function (r) {
-      if (parseFloat(r.value) === current) r.checked = true;
-      r.addEventListener('change', function () {
-        if (r.checked && window.enSetSpeechRate) window.enSetSpeechRate(parseFloat(r.value));
-      });
-    });
-  });
-</script>
